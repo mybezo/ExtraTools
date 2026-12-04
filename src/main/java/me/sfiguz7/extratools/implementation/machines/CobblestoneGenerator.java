@@ -1,5 +1,6 @@
 package me.sfiguz7.extratools.implementation.machines;
 
+import me.sfiguz7.extratools.SpeedHook;
 import io.github.thebusybiscuit.slimefun4.api.items.SlimefunItem;
 import io.github.thebusybiscuit.slimefun4.api.recipes.RecipeType;
 import io.github.thebusybiscuit.slimefun4.core.attributes.EnergyNetComponent;
@@ -50,6 +51,16 @@ public class CobblestoneGenerator extends SimpleSlimefunItem<BlockTicker> implem
         createPreset(this, this::constructMenu);
 
         addItemHandler(onBreak());
+
+        // the speed is set in machine-speed.yml of the Slimefun fork
+        SpeedHook.register(getId());
+    }
+
+    /**
+     * The ticks between two outputs: 2 at speed 1, never less than 1.
+     */
+    private int getPeriod() {
+        return SpeedHook.ticks(getId(), 2);
     }
 
     private void constructMenu(BlockMenuPreset preset) {
@@ -129,8 +140,8 @@ public class CobblestoneGenerator extends SimpleSlimefunItem<BlockTicker> implem
                 // Needed to keep track of all cobble gens at once,
                 // All it does is set back to max (for now 2, will be customizable)
                 // when it reaches the lowest possible (AKA 1)
-                if (decrement == 1) {
-                    decrement = 2;
+                if (decrement <= 1) {
+                    decrement = getPeriod();
                     return;
                 }
                 decrement--;
@@ -141,7 +152,7 @@ public class CobblestoneGenerator extends SimpleSlimefunItem<BlockTicker> implem
             public void tick(Block b, SlimefunItem sf, Config data) {
                 // We only act once per decrement cycle, when decrement got to
                 // lowest and has been reset
-                if (decrement != 2) {
+                if (decrement != getPeriod()) {
                     return;
                 }
 
