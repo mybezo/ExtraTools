@@ -26,5 +26,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ExtraTools
-          path: target/ExtraTools-*.jar
+          path: target/SF_ExtraTools-*.jar
           if-no-files-found: error
